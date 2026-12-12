@@ -1,0 +1,31 @@
+[package]
+name = "opencode-go-relay"
+version = "1.0.0"
+edition = "2021"
+description = "Local relay for OpenCode Go that injects the required x-opencode-session header"
+repository = "https://github.com/xmdxzy/opencode-go-relay"
+keywords = ["relay", "opencode", "openai", "proxy", "axum"]
+categories = ["network-programming", "web-programming::http-server"]
+license = "MIT"
+
+[dependencies]
+async-stream = "0.3"
+axum = "0.8"
+futures-util = "0.3"
+mimalloc = { version = "0.1", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+time = { version = "0.3", features = ["formatting", "macros"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time", "signal", "fs", "sync", "io-util"] }
+
+[features]
+default = ["mimalloc"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

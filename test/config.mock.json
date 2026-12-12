@@ -1,0 +1,7 @@
+{
+  "port": 18788,
+  "upstream": "http://127.0.0.1:19001/inference/go/openai/v1",
+  "apiKey": "test-key",
+  "userAgent": "qoder-workbuddy-relay/1.0",
+  "fallbackSession": "relay-fallback-session-0001"
+}

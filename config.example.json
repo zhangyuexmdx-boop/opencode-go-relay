@@ -1,0 +1,8 @@
+{
+  "port": 18787,
+  "upstream": "https://opencode.ai/inference/go/openai/v1",
+  "apiKey": "oc_sk_REPLACE_ME",
+  "userAgent": "qoder-workbuddy-relay/1.0",
+  "fallbackSession": "relay-fallback-session-0001",
+  "maxRequestBytes": 67108864
+}
