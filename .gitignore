@@ -1,0 +1,12 @@
+# build output
+/target/
+/target-nomimi/
+
+# local config with the real upstream key
+config.json
+
+# runtime artifacts
+*.log
+*.out
+*.pdb
+*.bak
