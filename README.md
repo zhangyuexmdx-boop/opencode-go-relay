@@ -10,9 +10,34 @@ The rewrite also fixes the footprint. The Node.js version idled around 65 MB and
 - Codex: point `model_providers` at the same base URL with `wire_api = "chat"`
 - Claude Code: `ANTHROPIC_BASE_URL=http://127.0.0.1:18787`; native `/v1/messages` translation (text, tool calls, streaming)
 
+## What's new in 1.0.1
+
+### Tool-call compatibility
+
+Some models reply with tool calls as plain text, `[tool call <id>] <name>({...})`, which hosts cannot execute. The relay now bridges both directions:
+
+- Streaming and non-streaming responses are rewritten into native `tool_calls` when the marker is present. The SSE bridge matches markers split across events, keeps body text in order, and rewrites `finish_reason` to `tool_calls`. Unparseable or unknown tool names pass through untouched.
+- Requests are forwarded with native tool history. Flattening to plain text happens only after upstream actually rejects structured history with HTTP 400, and the decision reads the top-level `model` field instead of scanning the whole body.
+- Leftover text markers in assistant history are restored to structured calls (plus a `[not executed]` tool result) before forwarding, so models stop imitating the text format.
+- On the flattened path, `max_tokens` is raised to at least 8192 when missing or lower, so reasoning budget cannot starve the answer.
+
+### Rust launcher
+
+`relay-launcher.exe` (source: `src/bin/relay-launcher.rs`, standard library only) replaces the previous VBS + PowerShell guard chain:
+
+- Windows GUI subsystem: no console window; autostart no longer goes through `wscript.exe`.
+- Single instance: binds `127.0.0.1:18788` as a lock; a second copy exits silently.
+- Supervision: checks `127.0.0.1:18787` every second and spawns `relay.exe` with `CREATE_NO_WINDOW` when it is down; never double-spawns while the port is listening; keeps retrying after failed spawns.
+- `--check`: one-shot mode for scheduled tasks. Exits 0 when the port is listening, otherwise spawns the relay and exits 0; logs and exits 1 if `relay.exe` is missing.
+- Log: `relay-launcher.log`, truncated past 256 KB.
+
+Deploy by placing `relay.exe` and `relay-launcher.exe` in the same directory as `config.json`, then point the Run key at `relay-launcher.exe` and a scheduled task at `relay-launcher.exe --check`.
+
 ## Performance
 
-| Workload | Rust 1.0.0 | Node.js |
+The forwarding core is unchanged since 1.0.0; these numbers were measured on it.
+
+| Workload | Rust | Node.js |
 | --- | --- | --- |
 | 300 sequential small requests | 0.84 ms | 1.24 ms |
 | 16 concurrent × 800 | 2,532 rps | 2,409 rps |
@@ -23,7 +48,7 @@ Added latency is 0.26 ms, down from 0.66 ms. SSE throughput matches a direct con
 
 ## Memory
 
-| State | Rust 1.0.0 | Node.js |
+| State | Rust | Node.js |
 | --- | --- | --- |
 | Idle | 6.4 MB | ~65 MB |
 | Sustained real traffic | 20–55 MB | 70 MB+ |
@@ -44,5 +69,9 @@ One-tenth the resident memory, and streaming plus concurrency no longer scale wi
 cargo test
 cargo build --release
 ```
+
+`cargo build --release` produces both `relay` (the service) and `relay-launcher` (the supervisor).
+
+## License
 
 MIT
