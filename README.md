@@ -1,4 +1,4 @@
-# opencode-go-relay-rs
+# opencode-go-relay-rust
 
 OpenCode Go's inference endpoint requires an `x-opencode-session` header on every request. Qoder, WorkBuddy, and most OpenAI-compatible clients have no way to set custom headers, so they can never talk to it directly. This relay fills that gap: it injects the header and the Go API key, then forwards to upstream.
 
