@@ -1,5 +1,7 @@
 # opencode-go-relay-rust
 
+English | [简体中文](README.zh-CN.md)
+
 OpenCode Go's inference endpoint requires an `x-opencode-session` header on every request. Qoder, WorkBuddy, and most OpenAI-compatible clients have no way to set custom headers, so they can never talk to it directly. This relay fills that gap: it injects the header and the Go API key, then forwards to upstream.
 
 The rewrite also fixes the footprint. The Node.js version idled around 65 MB and climbed under load, with a recorded peak of about 396 MB. The Rust build holds **6.4 MB idle**, 20–55 MB under real traffic, and 38.9 MB at peak with four concurrent 2 MB requests — roughly one-tenth the memory, with no speed trade-off.
