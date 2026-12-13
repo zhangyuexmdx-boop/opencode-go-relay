@@ -12,7 +12,7 @@ OpenCode Go 的推理端点要求每个请求都携带 `x-opencode-session` 请�
 - Codex：将 `model_providers` 指向同一 Base URL，并设置 `wire_api = "chat"`
 - Claude Code：`ANTHROPIC_BASE_URL=http://127.0.0.1:18787`；原生 `/v1/messages` 转换（文本、工具调用、流式）
 
-## 1.0.1 新增内容
+## 1.0.0 新增内容
 
 ### 工具调用兼容
 

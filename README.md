@@ -12,7 +12,7 @@ The rewrite also fixes the footprint. The Node.js version idled around 65 MB and
 - Codex: point `model_providers` at the same base URL with `wire_api = "chat"`
 - Claude Code: `ANTHROPIC_BASE_URL=http://127.0.0.1:18787`; native `/v1/messages` translation (text, tool calls, streaming)
 
-## What's new in 1.0.1
+## What's new in 1.0.0
 
 ### Tool-call compatibility
 
