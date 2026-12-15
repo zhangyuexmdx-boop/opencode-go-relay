@@ -46,6 +46,10 @@ The forwarding core is unchanged since 1.0.0; these numbers were measured on it.
 | 2 MB × 40 | 9.4 ms | 10.8 ms |
 | 8 MB × 25 | 41–48 ms | 48–55 ms |
 
+Every row favors the Rust build: 32% lower per-request latency on small sequential requests
+(0.84 vs 1.24 ms), about 5% more throughput at 16 concurrent connections (2,532 vs 2,409 rps),
+and the payload rows keep the same ordering at 2 MB (9.4 vs 10.8 ms) and 8 MB (41–48 vs 48–55 ms).
+
 Added latency is 0.26 ms, down from 0.66 ms. SSE throughput matches a direct connection.
 
 ## Memory
